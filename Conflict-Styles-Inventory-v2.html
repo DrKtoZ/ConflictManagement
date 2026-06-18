@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conflict Style Assessment Inventory (v2)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 11pt;
+    background: #f4f4f4;
+    color: #222;
+    padding: 24px 16px;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .header {
+    background: #000;
+    color: #F1B300;
+    padding: 20px 28px;
+    font-size: 18pt;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+
+  .subheader {
+    background: #222;
+    color: #F1B300;
+    padding: 8px 28px;
+    font-size: 10pt;
+    letter-spacing: 0.3px;
+  }
+
+  .section-title {
+    background: #000;
+    color: #F1B300;
+    padding: 10px 28px;
+    font-size: 12pt;
+    font-weight: bold;
+    margin-top: 0;
+  }
+
+  .instructions {
+    background: #fffbee;
+    border-left: 5px solid #F1B300;
+    padding: 14px 20px;
+    margin: 20px 28px;
+    font-size: 10.5pt;
+    line-height: 1.6;
+  }
+
+  .question-block {
+    padding: 12px 28px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .question-block:nth-child(even) { background: #fafafa; }
+
+  .question-text {
+    font-size: 10.5pt;
+    color: #222;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .question-num {
+    font-weight: bold;
+    color: #000;
+    margin-right: 6px;
+  }
+
+  /* Rank legend */
+  .rank-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #888;
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+
+  /* Rank tracker */
+  .rank-tracker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 28px 16px;
+    padding: 10px 16px;
+    background: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 9.5pt;
+    color: #555;
+    flex-wrap: wrap;
+  }
+
+  .rank-tracker-label { font-weight: bold; color: #333; margin-right: 4px; }
+
+  .rank-pip {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10pt;
+    font-weight: bold;
+    color: #bbb;
+    background: #fff;
+    transition: all 0.2s;
+  }
+
+  .rank-pip.assigned {
+    background: #F1B300;
+    border-color: #d4a000;
+    color: #000;
+  }
+
+  /* Dimmed rank button (value already taken by another question) */
+  .likert-btn.rank-taken {
+    background: #f2f2f2 !important;
+    border-color: #ddd !important;
+    color: #ccc !important;
+    cursor: not-allowed !important;
+  }
+
+  /* Likert scale (Q6-20) */
+  .likert-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .likert-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: #666;
+    margin-top: 4px;
+  }
+
+  .likert-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    width: 72px;
+  }
+
+  .likert-label {
+    font-size: 7.5pt;
+    color: #777;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .likert-option input[type="radio"] { display: none; }
+
+  .likert-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5pt;
+    font-weight: bold;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .likert-option input[type="radio"]:checked + .likert-btn {
+    background: #F1B300;
+    border-color: #d4a000;
+    color: #000;
+  }
+
+  .likert-option:hover .likert-btn {
+    border-color: #F1B300;
+    background: #fffbee;
+  }
+
+  .likert-scale-wrap {
+    margin-top: 6px;
+  }
+
+  .scale-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #888;
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+
+  /* Save as PDF button */
+  .pdf-btn {
+    background: #F1B300;
+    color: #000;
+    border: none;
+    padding: 11px 28px;
+    font-size: 11pt;
+    font-weight: bold;
+    font-family: Calibri, Arial, sans-serif;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: background 0.15s;
+  }
+  .pdf-btn:hover { background: #d4a000; }
+
+  /* Print styles — show only results */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { border: none; box-shadow: none; }
+    form, .calc-section, #inventoryForm { display: none !important; }
+    #results { display: block !important; }
+    .pdf-btn, .reset-btn { display: none !important; }
+    .results-title { font-size: 16pt; }
+    .score-card { break-inside: avoid; }
+    .style-desc { break-inside: avoid; }
+  }
+
+  /* Error messages */
+  .error-msg {
+    color: #cc0000;
+    font-size: 9pt;
+    margin-top: 4px;
+    display: none;
+  }
+
+  /* Calculate button */
+  .calc-section {
+    padding: 24px 28px;
+    text-align: center;
+  }
+
+  .calc-btn {
+    background: #000;
+    color: #F1B300;
+    border: none;
+    padding: 14px 40px;
+    font-size: 13pt;
+    font-weight: bold;
+    font-family: Calibri, Arial, sans-serif;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.15s;
+  }
+  .calc-btn:hover { background: #222; }
+
+  .reset-btn {
+    background: #fff;
+    color: #555;
+    border: 2px solid #ccc;
+    padding: 12px 30px;
+    font-size: 11pt;
+    font-family: Calibri, Arial, sans-serif;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-left: 12px;
+    transition: border-color 0.15s;
+  }
+  .reset-btn:hover { border-color: #888; }
+
+  /* Results */
+  #results {
+    display: none;
+    padding: 0 28px 28px;
+  }
+
+  .results-title {
+    background: #000;
+    color: #F1B300;
+    padding: 10px 28px;
+    font-size: 13pt;
+    font-weight: bold;
+    margin: 0 -28px 20px;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .score-card {
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    padding: 14px 10px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .score-card.top-style {
+    border-color: #F1B300;
+    background: #fffbee;
+    box-shadow: 0 2px 8px rgba(241,179,0,0.25);
+  }
+
+  .score-label {
+    font-size: 9pt;
+    font-weight: bold;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .score-value {
+    font-size: 28pt;
+    font-weight: bold;
+    color: #000;
+    line-height: 1;
+  }
+
+  .score-interp {
+    font-size: 8pt;
+    margin-top: 6px;
+    padding: 3px 6px;
+    border-radius: 10px;
+    font-weight: bold;
+  }
+
+  .interp-marked-pref { background: #1a7a1a; color: #fff; }
+  .interp-pref { background: #4caf50; color: #fff; }
+  .interp-aversion { background: #e0a030; color: #fff; }
+  .interp-marked-aversion { background: #c0392b; color: #fff; }
+
+  /* Bar chart */
+  .bar-section {
+    margin: 20px 0;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .bar-label {
+    width: 130px;
+    font-size: 10pt;
+    font-weight: bold;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 28px;
+    background: #eee;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: #F1B300;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 9.5pt;
+    font-weight: bold;
+    color: #000;
+    min-width: 36px;
+  }
+
+  .bar-fill.top-fill { background: #000; color: #F1B300; }
+
+  /* Style descriptions */
+  .style-desc {
+    border-left: 4px solid #F1B300;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: #fafafa;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .style-desc.highlighted {
+    border-left-color: #000;
+    background: #fffbee;
+  }
+
+  .style-desc-title {
+    font-weight: bold;
+    font-size: 11pt;
+    color: #000;
+    margin-bottom: 6px;
+  }
+
+  .style-desc-badge {
+    display: inline-block;
+    background: #F1B300;
+    color: #000;
+    font-size: 8pt;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .style-desc p {
+    font-size: 10pt;
+    color: #333;
+    line-height: 1.6;
+  }
+
+  .summary-box {
+    background: #000;
+    color: #F1B300;
+    padding: 16px 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 11pt;
+    line-height: 1.7;
+  }
+
+  .summary-box strong { color: #fff; }
+
+  .validation-banner {
+    background: #fff0f0;
+    border: 2px solid #cc0000;
+    color: #cc0000;
+    padding: 12px 20px;
+    margin: 0 28px 16px;
+    border-radius: 4px;
+    font-size: 10pt;
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .score-grid { grid-template-columns: repeat(3, 1fr); }
+    .bar-label { width: 90px; font-size: 9pt; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">Conflict Style Assessment Inventory</div>
+  <div style="background:#F1B300; color:#000; padding:4px 28px; font-size:8.5pt; font-weight:bold; letter-spacing:0.3px;">Version 2.0 &mdash; Higher scores indicate stronger preference</div>
+  <div class="subheader">Relational Leadership &mdash; EDD Doctoral Seminar</div>
+
+  <form id="inventoryForm" onsubmit="return false;">
+
+    <!-- SECTION 1 -->
+    <div class="section-title">Part 1 &mdash; Rank These Statements</div>
+    <div class="instructions">
+      <strong>Instructions:</strong> Rank the five statements below from <strong>1</strong> (the statement you agree with most strongly) to <strong>5</strong> (the statement you disagree with most strongly). <em>No tie ranks allowed &mdash; each number 1&ndash;5 must be used exactly once.</em>
+    </div>
+
+    <div id="rank-error" class="validation-banner">
+      Please assign a rank to all five statements before calculating.
+    </div>
+
+    <div class="rank-tracker">
+      <span class="rank-tracker-label">Ranks used:</span>
+      <span class="rank-pip" id="pip1">1</span>
+      <span class="rank-pip" id="pip2">2</span>
+      <span class="rank-pip" id="pip3">3</span>
+      <span class="rank-pip" id="pip4">4</span>
+      <span class="rank-pip" id="pip5">5</span>
+      <span id="rank-tracker-msg" style="margin-left:8px; font-size:8.5pt; color:#888;">Select a rank for each statement &mdash; each number can only be used once.</span>
+    </div>
+
+    <script>
+      const rankItems = [
+        [1, "Conflict is a game with winners and losers."],
+        [2, "Conflict is a mess which makes me uncomfortable."],
+        [3, "Conflict represents a trade-off between competing interests."],
+        [4, "Conflict is a &ldquo;bump in the road&rdquo; which needs smoothing out."],
+        [5, "Conflict represents an opportunity for improved decision making."]
+      ];
+      document.write(rankItems.map(([num, text]) => `
+        <div class="question-block">
+          <div class="question-text"><span class="question-num">${num}.</span> ${text}</div>
+          <div class="likert-scale-wrap">
+            <div class="likert-row">
+              ${[1,2,3,4,5].map(v => `
+                <label class="likert-option">
+                  <input type="radio" name="q${num}" value="${v}" onclick="rankSelected(${num}, ${v})">
+                  <div class="likert-btn">${v}</div>
+                </label>
+              `).join('')}
+            </div>
+            <div class="rank-legend">
+              <span>Most agree</span>
+              <span>Most disagree</span>
+            </div>
+          </div>
+        </div>
+      `).join(''));
+    </script>
+
+    <!-- SECTION 2 -->
+    <div class="section-title" style="margin-top:8px;">Part 2 &mdash; Rate Your Agreement</div>
+    <div class="instructions">
+      <strong>Instructions:</strong> For each statement, select the number that best reflects your agreement.
+      <br><strong>1</strong> = Strongly Agree &nbsp;&bull;&nbsp; <strong>2</strong> = Agree &nbsp;&bull;&nbsp; <strong>3</strong> = Undecided &nbsp;&bull;&nbsp; <strong>4</strong> = Disagree &nbsp;&bull;&nbsp; <strong>5</strong> = Strongly Disagree
+    </div>
+
+    <div id="likert-error" class="validation-banner">
+      Please answer all questions in Part 2 before calculating.
+    </div>
+
+    <script>
+      const likertItems = [
+        [6,  "I try to avoid situations where I expect heated controversy."],
+        [7,  "When in conflict, I normally ask for more than I expect to get."],
+        [8,  "I try to help friends resolve their differences."],
+        [9,  "It is possible for both parties to &ldquo;win&rdquo; in most conflicts."],
+        [10, "I almost never back away from a good argument."],
+        [11, "I am willing to meet the other person half-way."],
+        [12, "I listen more than I talk in most conflict situations."],
+        [13, "Other people often improve my ideas."],
+        [14, "All is fair in love, war, and conflict."],
+        [15, "When conflict erupts in my group, I try to stay out of it."],
+        [16, "Normally, I would rather lose an argument than hurt someone&rsquo;s feelings."],
+        [17, "I discuss my differences with others openly."],
+        [18, "I wish people with nothing worthwhile to say would keep their opinions to themselves."],
+        [19, "Conflict is a waste of time and effort."],
+        [20, "You have to be willing to make sacrifices in order to settle a conflict."]
+      ];
+
+      const likertLabels = ['Strongly Agree', 'Agree', 'Undecided', 'Disagree', 'Strongly Disagree'];
+
+      document.write(likertItems.map(([num, text]) => `
+        <div class="question-block">
+          <div class="question-text"><span class="question-num">${num}.</span> ${text}</div>
+          <div class="likert-scale-wrap">
+            <div class="likert-row">
+              ${[1,2,3,4,5].map(v => `
+                <label class="likert-option">
+                  <input type="radio" name="q${num}" value="${v}" onchange="clearLikertError()">
+                  <div class="likert-btn">${v}</div>
+                  <span class="likert-label">${likertLabels[v-1]}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join(''));
+    </script>
+
+    <div class="calc-section">
+      <button class="calc-btn" onclick="calculate()">Calculate My Conflict Style</button>
+      <button class="reset-btn" onclick="resetForm()">Reset</button>
+    </div>
+
+  </form>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="results-title">Your Results</div>
+
+    <div id="summary-box" class="summary-box"></div>
+
+    <div class="score-grid" id="scoreGrid"></div>
+
+    <div class="bar-section" id="barSection"></div>
+
+    <div class="section-title" style="margin: 20px -28px 16px; padding-left: 28px;">Conflict Style Descriptions</div>
+    <div id="styleDescs"></div>
+
+    <div style="text-align:center; padding: 16px 0 8px;">
+      <button class="pdf-btn" onclick="window.print()">&#128438; Save as PDF / Print</button>
+      <button class="reset-btn" onclick="resetForm()" style="border-color:#F1B300; color:#000;">Take the Assessment Again</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  // Scoring map: which items feed which style
+  const styleMap = {
+    'Tough Battler':  [1, 10, 14, 18],
+    'Avoider':        [2, 6, 15, 19],
+    'Compromiser':    [3, 7, 11, 20],
+    'Accommodator':   [4, 8, 12, 16],
+    'Problem Solver': [5, 9, 13, 17]
+  };
+
+  const styleKeys = ['Tough Battler', 'Avoider', 'Compromiser', 'Accommodator', 'Problem Solver'];
+  const shortKeys  = ['TB', 'AV', 'CMP', 'ACC', 'PS'];
+
+  const styleDescriptions = {
+    'Tough Battler': 'The Tough Battler is aggressive and uncooperative, pursuing their own objectives at the expense of others. The TB attempts to gain power through direct confrontation. Conflict is seen as a battleground with the goal of unconditional surrender. From this perspective, conflict is clearly a win&ndash;lose proposition.',
+    'Avoider': 'The Avoiding style is associated with passive, nonassertive behavior. The Avoider pursues neither their own concerns nor those of others, and refuses to engage openly in conflict. They may sidestep issues by changing the topic, enforcing procedural rules, or withdrawing. This style is normally associated with either lose&ndash;lose or win&ndash;lose strategies.',
+    'Compromiser': 'The Compromiser is primarily concerned with gaining agreement &mdash; getting the conflict over with. They view the conflict process itself, more than the issue in conflict, as the obstacle to be overcome. Compromisers accept sacrifices regarding both task and relationship concerns. This represents a classic lose&ndash;lose approach where both parties give something up.',
+    'Accommodator': 'The Accommodator&rsquo;s style is both nonassertive and cooperative &mdash; the opposite of the Tough Battler. The Accommodator puts aside their own concerns and concentrates upon satisfying the needs of the other person. While this can reflect a lose&ndash;win approach on the task, it may represent a win&ndash;win strategy when the relationship dimension is considered.',
+    'Problem Solver': 'The Problem Solver commits to both the task at hand and their relationship with the other person, aiming to satisfy both parties&rsquo; concerns and objectives. This style is the most highly involved and energetic. When two Problem Solvers are in conflict, the &ldquo;you and I&rdquo; is replaced with &ldquo;we.&rdquo; Problem Solving reflects a win&ndash;win orientation.'
+  };
+
+  function getInterpretation(score) {
+    if (score >= 17) return { text: 'Marked Preference', cls: 'interp-marked-pref' };
+    if (score >= 12) return { text: 'Preference', cls: 'interp-pref' };
+    if (score >= 8)  return { text: 'Aversion', cls: 'interp-aversion' };
+    return { text: 'Marked Aversion', cls: 'interp-marked-aversion' };
+  }
+
+  // When a rank button is clicked, steal that rank from any other Part 1 question that has it
+  function rankSelected(questionNum, value) {
+    document.getElementById('rank-error').style.display = 'none';
+
+    // Uncheck this value on every OTHER Part 1 question
+    for (let i = 1; i <= 5; i++) {
+      if (i === questionNum) continue;
+      const existing = document.querySelector(`input[name="q${i}"][value="${value}"]`);
+      if (existing && existing.checked) {
+        existing.checked = false;
+      }
+    }
+
+    updateRankVisuals();
+  }
+
+  function updateRankVisuals() {
+    // Collect which rank values are currently assigned and to which question
+    const taken = {}; // value -> questionNum
+    for (let i = 1; i <= 5; i++) {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      if (sel) taken[parseInt(sel.value)] = i;
+    }
+
+    // For each Part 1 question, dim buttons whose value is taken by ANOTHER question
+    for (let i = 1; i <= 5; i++) {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      const myVal = sel ? parseInt(sel.value) : null;
+
+      for (let v = 1; v <= 5; v++) {
+        const radio = document.querySelector(`input[name="q${i}"][value="${v}"]`);
+        if (!radio) continue;
+        const btn = radio.nextElementSibling; // the .likert-btn div
+        if (!btn) continue;
+
+        const takenByOther = taken[v] !== undefined && taken[v] !== i;
+
+        if (takenByOther) {
+          btn.classList.add('rank-taken');
+        } else {
+          btn.classList.remove('rank-taken');
+        }
+      }
+    }
+
+    // Update the rank tracker pips
+    for (let v = 1; v <= 5; v++) {
+      const pip = document.getElementById('pip' + v);
+      if (pip) {
+        if (taken[v] !== undefined) {
+          pip.classList.add('assigned');
+        } else {
+          pip.classList.remove('assigned');
+        }
+      }
+    }
+
+    // Update tracker message
+    const numAssigned = Object.keys(taken).length;
+    const msg = document.getElementById('rank-tracker-msg');
+    if (msg) {
+      if (numAssigned === 5) {
+        msg.textContent = 'All ranks assigned ✓';
+        msg.style.color = '#2a9d2a';
+        msg.style.fontWeight = 'bold';
+      } else {
+        msg.textContent = (5 - numAssigned) + ' rank' + (5 - numAssigned !== 1 ? 's' : '') + ' remaining';
+        msg.style.color = '#888';
+        msg.style.fontWeight = 'normal';
+      }
+    }
+  }
+
+  function clearLikertError() {
+    document.getElementById('likert-error').style.display = 'none';
+  }
+
+  function resetForm() {
+    document.getElementById('inventoryForm').reset();
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('rank-error').style.display = 'none';
+    document.getElementById('likert-error').style.display = 'none';
+
+    // Clear rank visual state
+    for (let v = 1; v <= 5; v++) {
+      const pip = document.getElementById('pip' + v);
+      if (pip) pip.classList.remove('assigned');
+    }
+    document.querySelectorAll('.likert-btn.rank-taken').forEach(b => b.classList.remove('rank-taken'));
+    const msg = document.getElementById('rank-tracker-msg');
+    if (msg) {
+      msg.textContent = 'Select a rank for each statement — each number can only be used once.';
+      msg.style.color = '#888';
+      msg.style.fontWeight = 'normal';
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function calculate() {
+    // Validate ranks (Part 1 — radio buttons)
+    const rankVals = {};
+    for (let i = 1; i <= 5; i++) {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      if (!sel) {
+        document.getElementById('rank-error').style.display = 'block';
+        document.getElementById('rank-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      rankVals[i] = parseInt(sel.value);
+    }
+    document.getElementById('rank-error').style.display = 'none';
+
+    // Validate likert (Q6-20)
+    const answers = {...rankVals};
+    for (let i = 6; i <= 20; i++) {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      if (!sel) {
+        document.getElementById('likert-error').style.display = 'block';
+        document.getElementById('likert-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      answers[i] = parseInt(sel.value);
+    }
+    document.getElementById('likert-error').style.display = 'none';
+
+    // Calculate scores — reverse each value (6 - v) so higher score = stronger preference
+    const scores = {};
+    styleKeys.forEach(style => {
+      scores[style] = styleMap[style].reduce((sum, q) => sum + (6 - answers[q]), 0);
+    });
+
+    // Find preferred (highest score = most agreement)
+    const sorted = styleKeys.slice().sort((a, b) => scores[b] - scores[a]);
+    const topStyle = sorted[0];
+
+    // Render results
+    renderResults(scores, topStyle, sorted);
+
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderResults(scores, topStyle, sorted) {
+    // Summary box
+    const topInterp = getInterpretation(scores[topStyle]);
+    document.getElementById('summary-box').innerHTML = `
+      <strong>Your Primary Conflict Style:</strong> ${topStyle}<br>
+      <strong>Score:</strong> ${scores[topStyle]} &mdash; ${topInterp.text}<br>
+      <span style="font-size:9.5pt; color:#ddd;">Higher scores indicate stronger preference. Scores range from 20 (strongest preference) to 4 (strongest aversion).</span>
+    `;
+
+    // Score cards
+    const grid = document.getElementById('scoreGrid');
+    grid.innerHTML = styleKeys.map((style, i) => {
+      const interp = getInterpretation(scores[style]);
+      const isTop = style === topStyle;
+      return `
+        <div class="score-card ${isTop ? 'top-style' : ''}">
+          <div class="score-label">${shortKeys[i]}<br>${style}</div>
+          <div class="score-value">${scores[style]}</div>
+          <div class="score-interp ${interp.cls}">${interp.text}</div>
+        </div>
+      `;
+    }).join('');
+
+    // Bar chart
+    const barSection = document.getElementById('barSection');
+    // Scale: 20 = full bar (100%), 4 = near zero. Higher score = longer bar.
+    barSection.innerHTML = '<div style="font-weight:bold; margin-bottom:10px; font-size:10pt;">Score Comparison <span style="font-size:8.5pt; color:#888; font-weight:normal;">(longer bar = stronger preference)</span></div>' +
+      sorted.map(style => {
+        const score = scores[style];
+        const isTop = style === topStyle;
+        // Percentage of bar: higher score = more bar. Scale 4-20 mapped to 5%-100%
+        const pct = Math.round(5 + ((score - 4) / 16) * 95);
+        const interp = getInterpretation(score);
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${style}</div>
+            <div class="bar-track">
+              <div class="bar-fill ${isTop ? 'top-fill' : ''}" style="width:${pct}%">${score}</div>
+            </div>
+            <div style="font-size:8.5pt; color:#555; width:110px; flex-shrink:0;">${interp.text}</div>
+          </div>
+        `;
+      }).join('');
+
+    // Style descriptions
+    const descs = document.getElementById('styleDescs');
+    descs.innerHTML = sorted.map(style => {
+      const isTop = style === topStyle;
+      return `
+        <div class="style-desc ${isTop ? 'highlighted' : ''}">
+          <div class="style-desc-title">
+            ${style}
+            ${isTop ? '<span class="style-desc-badge">Your Primary Style</span>' : ''}
+          </div>
+          <p>${styleDescriptions[style]}</p>
+        </div>
+      `;
+    }).join('');
+  }
+</script>
+
+</body>
+</html>
